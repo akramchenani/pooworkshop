@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOP Course — Java Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #252a35;
+    --accent: #f7c948;
+    --accent2: #4af0c4;
+    --accent3: #f0724a;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --code-bg: #0d1117;
+    --keyword: #f7c948;
+    --string: #4af0c4;
+    --comment: #5a6478;
+    --type: #c084fc;
+    --number: #f0724a;
+    --method: #60a5fa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0;
+    width: 260px;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-logo h1 {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .sidebar-logo h1 span { color: var(--accent); }
+
+  .sidebar-logo .lang-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(247,201,72,0.1);
+    border: 1px solid rgba(247,201,72,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-top: 10px;
+  }
+
+  .sidebar-nav { padding: 16px 0; flex: 1; }
+
+  .nav-part {
+    padding: 6px 24px 4px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: block;
+    padding: 7px 24px;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    color: var(--text);
+    background: rgba(247,201,72,0.05);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item.active { color: var(--accent); }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 260px;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 60px 60px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: 'OOP';
+    position: absolute;
+    right: -20px; top: -40px;
+    font-size: 260px;
+    font-weight: 800;
+    color: rgba(247,201,72,0.03);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .hero .part-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .hero h2 {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    max-width: 700px;
+    margin-bottom: 16px;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 560px;
+  }
+
+  .hero-accent { color: var(--accent); }
+
+  /* ── SECTION ── */
+  .section {
+    padding: 0 60px 60px;
+    max-width: 1100px;
+  }
+
+  .part-header {
+    padding: 60px 60px 0;
+    max-width: 1100px;
+  }
+
+  .part-header .part-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .part-header .part-number::after {
+    content: '';
+    flex: 0 0 40px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  .part-header h2 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .part-header p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 600px;
+    margin-bottom: 32px;
+    margin-top: 8px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 60px 48px;
+  }
+
+  /* ── CONTENT BLOCKS ── */
+  .topic-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .topic-card.teal::before { background: var(--accent2); }
+  .topic-card.orange::before { background: var(--accent3); }
+  .topic-card.purple::before { background: var(--type); }
+
+  .topic-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  .topic-card p {
+    color: #9ca3af;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+
+  .topic-card p:last-child { margin-bottom: 0; }
+
+  ul.points {
+    list-style: none;
+    margin: 12px 0;
+  }
+
+  ul.points li {
+    color: #9ca3af;
+    font-size: 14px;
+    padding: 4px 0 4px 20px;
+    position: relative;
+  }
+
+  ul.points li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .teal ul.points li::before { color: var(--accent2); }
+  .orange ul.points li::before { color: var(--accent3); }
+  .purple ul.points li::before { color: var(--type); }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 16px 0 0;
+    overflow: hidden;
+  }
+
+  .code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .code-block-header .lang {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .code-block-header .dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .code-block-header .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .dot-r { background: #f0724a; }
+  .dot-y { background: #f7c948; }
+  .dot-g { background: #4af0c4; }
+
+  .code-block pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    line-height: 1.75;
+    tab-size: 4;
+  }
+
+  /* Java syntax highlighting via spans */
+  .kw { color: var(--keyword); font-weight: 700; }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .nm { color: var(--number); }
+  .mt { color: var(--method); }
+  .cl { color: #e2c08d; }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .compare-col {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+  }
+
+  .compare-col h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .compare-col.struct h4 { color: var(--accent2); }
+  .compare-col.cls h4 { color: var(--accent); }
+
+  .compare-col ul { list-style: none; }
+  .compare-col ul li {
+    font-size: 13px;
+    color: #9ca3af;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-col ul li:last-child { border-bottom: none; }
+
+  /* ── CONCEPT PILLS ── */
+  .concepts-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+
+  .pill.yellow { background: rgba(247,201,72,0.08); border-color: rgba(247,201,72,0.3); color: var(--accent); }
+  .pill.teal   { background: rgba(74,240,196,0.08); border-color: rgba(74,240,196,0.3); color: var(--accent2); }
+  .pill.orange { background: rgba(240,114,74,0.08); border-color: rgba(240,114,74,0.3); color: var(--accent3); }
+  .pill.purple { background: rgba(192,132,252,0.08); border-color: rgba(192,132,252,0.3); color: var(--type); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    display: flex;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .callout.info {
+    background: rgba(74,240,196,0.06);
+    border: 1px solid rgba(74,240,196,0.2);
+    color: #b8f5e6;
+  }
+
+  .callout.warn {
+    background: rgba(247,201,72,0.06);
+    border: 1px solid rgba(247,201,72,0.2);
+    color: #fde68a;
+  }
+
+  .callout.tip {
+    background: rgba(240,114,74,0.06);
+    border: 1px solid rgba(240,114,74,0.2);
+    color: #fed7aa;
+  }
+
+  .callout-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* ── EXERCISE CARD ── */
+  .exercise-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .exercise-card .ex-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .exercise-card h4 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .exercise-card p {
+    color: #9ca3af;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ── SUMMARY GRID ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .summary-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .summary-item .icon { font-size: 32px; margin-bottom: 10px; }
+  .summary-item h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .summary-item p { font-size: 12px; color: var(--muted); }
+
+  /* ── MISTAKES LIST ── */
+  .mistake-item {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .mistake-item:last-child { border-bottom: none; }
+
+  .mistake-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .mistake-item h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--accent3); }
+  .mistake-item p { font-size: 13px; color: var(--muted); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-track {
+    position: fixed;
+    top: 0; left: 260px; right: 0;
+    height: 2px;
+    background: var(--border);
+    z-index: 200;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 860px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .progress-track { left: 0; }
+    .hero, .section, .part-header, .divider { padding-left: 24px; padding-right: 24px; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .mob-menu {
+      position: fixed; top: 14px; left: 14px;
+      z-index: 200; background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 12px;
+      cursor: pointer; font-size: 18px;
+    }
+  }
+
+  @media (min-width: 861px) { .mob-menu { display: none; } }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up {
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .fade-up:nth-child(1) { animation-delay: 0.05s; }
+  .fade-up:nth-child(2) { animation-delay: 0.1s; }
+  .fade-up:nth-child(3) { animation-delay: 0.15s; }
+  .fade-up:nth-child(4) { animation-delay: 0.2s; }
+  .fade-up:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+<button class="mob-menu" id="menuBtn">☰</button>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="tag">Course</div>
+    <h1>Object<br><span>Oriented</span><br>Programming</h1>
+    <div class="lang-badge">☕ Java</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-part">Part 3</div>
+    <a class="nav-item" href="#part3">⚖️ Struct vs Class</a>
+    <a class="nav-item" href="#struct">What is a Struct?</a>
+    <a class="nav-item" href="#class">What is a Class?</a>
+    <a class="nav-item" href="#diff">Struct vs Class Diff</a>
+
+    <div class="nav-part">Part 4</div>
+    <a class="nav-item" href="#part4">🚀 Why OOP?</a>
+    <a class="nav-item" href="#problems">Traditional Problems</a>
+    <a class="nav-item" href="#whyoop">Why OOP?</a>
+
+    <div class="nav-part">Part 5</div>
+    <a class="nav-item" href="#part5">🧠 Core OOP Concepts</a>
+    <a class="nav-item" href="#classobj">Class and Object</a>
+    <a class="nav-item" href="#encap">Encapsulation</a>
+    <a class="nav-item" href="#inherit">Inheritance</a>
+    <a class="nav-item" href="#poly">Polymorphism</a>
+    <a class="nav-item" href="#abstract">Abstraction</a>
+
+    <div class="nav-part">Part 6</div>
+    <a class="nav-item" href="#part6">🛠️ Practice</a>
+    <a class="nav-item" href="#exercises">Exercises</a>
+    <a class="nav-item" href="#miniproject">Mini Project</a>
+
+    <div class="nav-part">Part 7</div>
+    <a class="nav-item" href="#part7">🎯 Wrap-Up</a>
+    <a class="nav-item" href="#summary">Key Concepts</a>
+    <a class="nav-item" href="#mistakes">Common Mistakes</a>
+  </nav>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="part-label">☕ Java · Complete Course</div>
+    <h2>Object-Oriented Programming — <span class="hero-accent">From Zero to Objects</span></h2>
+    <p>A structured journey through Structs, Classes, OOP principles and real-world Java examples. Each part builds on the last.</p>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       PART 3 — STRUCT VS CLASS
+  ══════════════════════════════════════════ -->
+  <div id="part3" class="part-header">
+    <div class="part-number">Part 3</div>
+    <h2>⚖️ Struct vs Class</h2>
+    <p>Before we dive into OOP, let's understand the building blocks — structs and classes — and why Java moved beyond structs.</p>
+  </div>
+  <div class="divider"></div>
+
+  <!-- STRUCT -->
+  <section id="struct" class="section">
+    <div class="topic-card teal fade-up">
+      <h3>What is a Struct?</h3>
+      <p>A <strong style="color:var(--accent2)">struct</strong> (short for structure) is a way to group related data fields together under one name. It's like a container that holds multiple variables of different types. Structs exist in languages like C, C++, and C#. In Java, structs don't exist natively — but we can simulate them with simple classes or records.</p>
+      <ul class="points">
+        <li>Groups related data fields together</li>
+        <li>Typically holds only data — no behavior (methods)</li>
+        <li>Common in C/C++ programming</li>
+        <li>Java simulates this with simple classes or <code style="color:var(--accent2)">record</code> types</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Struct-like (Record)</span>
+        </div>
+        <pre><span class="cmt">// Java 16+ record — acts like a struct (data only)</span>
+<span class="kw">record</span> <span class="cl">Point</span>(<span class="tp">int</span> x, <span class="tp">int</span> y) {}
+
+<span class="cmt">// Usage</span>
+<span class="tp">Point</span> p = <span class="kw">new</span> <span class="tp">Point</span>(<span class="nm">3</span>, <span class="nm">7</span>);
+<span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(p.x()); <span class="cmt">// 3</span>
+<span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(p.y()); <span class="cmt">// 7</span>
+
+<span class="cmt">// Older Java — plain struct-like class (no methods)</span>
+<span class="kw">class</span> <span class="cl">Student</span> {
+    <span class="tp">String</span> name;
+    <span class="tp">int</span>    age;
+    <span class="tp">double</span> gpa;
+}</pre>
+      </div>
+
+      <div class="callout info">
+        <span class="callout-icon">💡</span>
+        <span><strong>Use case:</strong> Use a struct-like structure when you only need to group data together and you don't need any logic or validation on that data.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLASS -->
+  <section id="class" class="section">
+    <div class="topic-card fade-up">
+      <h3>What is a Class?</h3>
+      <p>A <strong style="color:var(--accent)">class</strong> is a blueprint that defines both <em>data</em> (attributes/fields) and <em>behavior</em> (methods). It's the core building block of OOP. An object is an instance of a class — like a cookie is an instance of a cookie cutter.</p>
+      <ul class="points">
+        <li>Combines data (fields) and behavior (methods)</li>
+        <li>Supports access control: <code style="color:var(--accent)">public</code>, <code style="color:var(--accent)">private</code>, <code style="color:var(--accent)">protected</code></li>
+        <li>Supports constructors, getters/setters</li>
+        <li>Foundation of OOP — enables encapsulation, inheritance, polymorphism</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Class with Attributes + Methods</span>
+        </div>
+        <pre><span class="kw">public class</span> <span class="cl">BankAccount</span> {
+    <span class="cmt">// Attributes (data)</span>
+    <span class="kw">private</span> <span class="tp">String</span> owner;
+    <span class="kw">private</span> <span class="tp">double</span> balance;
+
+    <span class="cmt">// Constructor</span>
+    <span class="kw">public</span> <span class="mt">BankAccount</span>(<span class="tp">String</span> owner, <span class="tp">double</span> initialBalance) {
+        <span class="kw">this</span>.owner   = owner;
+        <span class="kw">this</span>.balance = initialBalance;
+    }
+
+    <span class="cmt">// Methods (behavior)</span>
+    <span class="kw">public void</span> <span class="mt">deposit</span>(<span class="tp">double</span> amount) {
+        <span class="kw">if</span> (amount &gt; <span class="nm">0</span>) balance += amount;
+    }
+
+    <span class="kw">public void</span> <span class="mt">withdraw</span>(<span class="tp">double</span> amount) {
+        <span class="kw">if</span> (amount &lt;= balance) balance -= amount;
+    }
+
+    <span class="kw">public double</span> <span class="mt">getBalance</span>() { <span class="kw">return</span> balance; }
+}
+
+<span class="cmt">// Creating an object (instance)</span>
+<span class="cl">BankAccount</span> myAccount = <span class="kw">new</span> <span class="cl">BankAccount</span>(<span class="str">"Alice"</span>, <span class="nm">1000.0</span>);
+myAccount.<span class="mt">deposit</span>(<span class="nm">500.0</span>);
+<span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(myAccount.<span class="mt">getBalance</span>()); <span class="cmt">// 1500.0</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIFFERENCE -->
+  <section id="diff" class="section">
+    <div class="topic-card orange fade-up">
+      <h3>Difference Between Struct and Class</h3>
+      <p>The key distinction lies in <em>what they model</em> — pure data vs. data plus behavior — and <em>how they protect that data</em>.</p>
+
+      <div class="compare-grid">
+        <div class="compare-col struct">
+          <h4>📦 STRUCT</h4>
+          <ul>
+            <li>Data only (fields)</li>
+            <li>No methods</li>
+            <li>Fields public by default (C/C++)</li>
+            <li>No constructor logic</li>
+            <li>Lightweight, simple</li>
+          </ul>
+        </div>
+        <div class="compare-col cls">
+          <h4>🏗️ CLASS</h4>
+          <ul>
+            <li>Data + Behavior (fields + methods)</li>
+            <li>Can have any number of methods</li>
+            <li>Fields private by default (Java)</li>
+            <li>Constructors with validation</li>
+            <li>Full OOP capabilities</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn" style="margin-top:20px">
+        <span class="callout-icon">⚖️</span>
+        <span><strong>When to use each:</strong> Use struct-like records for simple data transfer objects (DTOs). Use a full class when data needs protection, validation, or behavior attached to it.</span>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       PART 4 — WHY OOP?
+  ══════════════════════════════════════════ -->
+  <div id="part4" class="part-header">
+    <div class="part-number">Part 4</div>
+    <h2>🚀 Why OOP?</h2>
+    <p>Traditional programming gets messy at scale. Let's see exactly why, and how OOP solves those problems.</p>
+  </div>
+  <div class="divider"></div>
+
+  <!-- PROBLEMS -->
+  <section id="problems" class="section">
+    <div class="topic-card orange fade-up">
+      <h3>Problems with Traditional / Procedural Programming</h3>
+      <p>Procedural code works fine for small programs. But as projects grow, three big problems emerge:</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Procedural Style (Problematic)</span>
+        </div>
+        <pre><span class="cmt">// ❌ Code repetition — same logic copy-pasted everywhere</span>
+<span class="kw">static void</span> <span class="mt">printStudent1</span>() {
+    <span class="tp">String</span> name1 = <span class="str">"Alice"</span>; <span class="tp">int</span> age1 = <span class="nm">20</span>;
+    <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(name1 + <span class="str">" age: "</span> + age1);
+}
+
+<span class="kw">static void</span> <span class="mt">printStudent2</span>() {
+    <span class="tp">String</span> name2 = <span class="str">"Bob"</span>; <span class="tp">int</span> age2 = <span class="nm">22</span>;
+    <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(name2 + <span class="str">" age: "</span> + age2);
+}
+<span class="cmt">// 100 students → 100 copy-paste blocks 😱</span>
+
+<span class="cmt">// ❌ Difficult maintenance — global variables tangled everywhere</span>
+<span class="kw">static</span> <span class="tp">String</span>[] names   = {<span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Charlie"</span>};
+<span class="kw">static</span> <span class="tp">int</span>[]    ages    = {<span class="nm">20</span>, <span class="nm">22</span>, <span class="nm">19</span>};
+<span class="kw">static</span> <span class="tp">double</span>[] grades  = {<span class="nm">3.5</span>, <span class="nm">3.1</span>, <span class="nm">3.8</span>};
+<span class="cmt">// Changing one thing breaks three arrays 🔥</span></pre>
+      </div>
+
+      <ul class="points" style="margin-top:16px">
+        <li><strong>Code repetition</strong> — same logic written dozens of times, any change requires updating every copy</li>
+        <li><strong>Difficult maintenance</strong> — global variables shared across functions lead to hidden bugs</li>
+        <li><strong>Scalability issues</strong> — adding new features means rethinking the whole structure</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- WHY OOP -->
+  <section id="whyoop" class="section">
+    <div class="topic-card teal fade-up">
+      <h3>Why Object-Oriented Programming?</h3>
+      <p>OOP solves these problems by modeling your program as a collection of <em>objects</em> — just like the real world consists of things with properties and behaviors.</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — OOP Style (Clean)</span>
+        </div>
+        <pre><span class="cmt">// ✅ One class handles ALL students — reusable!</span>
+<span class="kw">public class</span> <span class="cl">Student</span> {
+    <span class="kw">private</span> <span class="tp">String</span> name;
+    <span class="kw">private</span> <span class="tp">int</span>    age;
+    <span class="kw">private</span> <span class="tp">double</span> grade;
+
+    <span class="kw">public</span> <span class="mt">Student</span>(<span class="tp">String</span> name, <span class="tp">int</span> age, <span class="tp">double</span> grade) {
+        <span class="kw">this</span>.name  = name;
+        <span class="kw">this</span>.age   = age;
+        <span class="kw">this</span>.grade = grade;
+    }
+
+    <span class="kw">public void</span> <span class="mt">print</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(name + <span class="str">" | Age: "</span> + age + <span class="str">" | GPA: "</span> + grade);
+    }
+}
+
+<span class="cmt">// Creating 100 students is trivial now</span>
+<span class="cl">Student</span> s1 = <span class="kw">new</span> <span class="cl">Student</span>(<span class="str">"Alice"</span>,   <span class="nm">20</span>, <span class="nm">3.5</span>);
+<span class="cl">Student</span> s2 = <span class="kw">new</span> <span class="cl">Student</span>(<span class="str">"Bob"</span>,     <span class="nm">22</span>, <span class="nm">3.1</span>);
+<span class="cl">Student</span> s3 = <span class="kw">new</span> <span class="cl">Student</span>(<span class="str">"Charlie"</span>, <span class="nm">19</span>, <span class="nm">3.8</span>);
+s1.<span class="mt">print</span>(); s2.<span class="mt">print</span>(); s3.<span class="mt">print</span>();</pre>
+      </div>
+
+      <div class="concepts-row">
+        <span class="pill yellow">📦 Better Organization</span>
+        <span class="pill teal">♻️ Reusability</span>
+        <span class="pill orange">🌍 Real-World Modeling</span>
+        <span class="pill purple">🔧 Maintainability</span>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       PART 5 — CORE OOP CONCEPTS
+  ══════════════════════════════════════════ -->
+  <div id="part5" class="part-header">
+    <div class="part-number">Part 5</div>
+    <h2>🧠 Core OOP Concepts</h2>
+    <p>The four pillars of OOP — everything else is built on top of these.</p>
+  </div>
+  <div class="divider"></div>
+
+  <!-- CLASS AND OBJECT -->
+  <section id="classobj" class="section">
+    <div class="topic-card fade-up">
+      <h3>1. Class and Object</h3>
+      <p>A <strong style="color:var(--accent)">class</strong> is the blueprint. An <strong style="color:var(--accent)">object</strong> is a specific instance created from that blueprint. Think of a class as a cookie cutter and objects as the cookies.</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Class Definition &amp; Object Creation</span>
+        </div>
+        <pre><span class="cmt">// CLASS = Blueprint 🏗️</span>
+<span class="kw">public class</span> <span class="cl">Car</span> {
+    <span class="kw">private</span> <span class="tp">String</span> brand;
+    <span class="kw">private</span> <span class="tp">int</span>    speed;
+
+    <span class="kw">public</span> <span class="mt">Car</span>(<span class="tp">String</span> brand, <span class="tp">int</span> speed) {
+        <span class="kw">this</span>.brand = brand;
+        <span class="kw">this</span>.speed = speed;
+    }
+
+    <span class="kw">public void</span> <span class="mt">accelerate</span>(<span class="tp">int</span> amount) {
+        speed += amount;
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(brand + <span class="str">" is now going "</span> + speed + <span class="str">" km/h"</span>);
+    }
+}
+
+<span class="cmt">// OBJECTS = Instances 🚗🚗🚗</span>
+<span class="cl">Car</span> tesla   = <span class="kw">new</span> <span class="cl">Car</span>(<span class="str">"Tesla"</span>,  <span class="nm">100</span>);
+<span class="cl">Car</span> ferrari = <span class="kw">new</span> <span class="cl">Car</span>(<span class="str">"Ferrari"</span>, <span class="nm">200</span>);
+<span class="cl">Car</span> honda   = <span class="kw">new</span> <span class="cl">Car</span>(<span class="str">"Honda"</span>,  <span class="nm">80</span>);
+
+tesla.<span class="mt">accelerate</span>(<span class="nm">50</span>);   <span class="cmt">// Tesla is now going 150 km/h</span>
+ferrari.<span class="mt">accelerate</span>(<span class="nm">30</span>); <span class="cmt">// Ferrari is now going 230 km/h</span>
+<span class="cmt">// Each object has its OWN independent state!</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENCAPSULATION -->
+  <section id="encap" class="section">
+    <div class="topic-card teal fade-up">
+      <h3>2. Encapsulation</h3>
+      <p>Encapsulation means <strong style="color:var(--accent2)">hiding internal data</strong> from the outside world and controlling access through methods. Think of a capsule — the medicine is inside, protected from contamination.</p>
+
+      <ul class="points">
+        <li>Fields are declared <code style="color:var(--accent2)">private</code> — inaccessible directly from outside</li>
+        <li>Access is provided via <code style="color:var(--accent2)">public</code> getters and setters</li>
+        <li>Setters can validate data before setting it</li>
+        <li>Protects your object from invalid states</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Encapsulation with Getters/Setters</span>
+        </div>
+        <pre><span class="kw">public class</span> <span class="cl">Person</span> {
+    <span class="cmt">// Private fields — hidden from outside</span>
+    <span class="kw">private</span> <span class="tp">String</span> name;
+    <span class="kw">private</span> <span class="tp">int</span>    age;
+
+    <span class="cmt">// Constructor</span>
+    <span class="kw">public</span> <span class="mt">Person</span>(<span class="tp">String</span> name, <span class="tp">int</span> age) {
+        <span class="kw">this</span>.name = name;
+        <span class="mt">setAge</span>(age); <span class="cmt">// Use setter for validation!</span>
+    }
+
+    <span class="cmt">// Getter — read-only access</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">getName</span>() { <span class="kw">return</span> name; }
+
+    <span class="cmt">// Setter with VALIDATION 🛡️</span>
+    <span class="kw">public void</span> <span class="mt">setAge</span>(<span class="tp">int</span> age) {
+        <span class="kw">if</span> (age &gt;= <span class="nm">0</span> &amp;&amp; age &lt;= <span class="nm">150</span>) {
+            <span class="kw">this</span>.age = age;
+        } <span class="kw">else</span> {
+            <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"Invalid age!"</span>);
+        }
+    }
+
+    <span class="kw">public int</span> <span class="mt">getAge</span>() { <span class="kw">return</span> age; }
+}
+
+<span class="cmt">// Test encapsulation</span>
+<span class="cl">Person</span> p = <span class="kw">new</span> <span class="cl">Person</span>(<span class="str">"Alice"</span>, <span class="nm">25</span>);
+<span class="cmt">// p.age = -5;  ← ❌ COMPILE ERROR — private!</span>
+p.<span class="mt">setAge</span>(<span class="nm">-5</span>);    <span class="cmt">// "Invalid age!" — safe!</span>
+p.<span class="mt">setAge</span>(<span class="nm">26</span>);    <span class="cmt">// ✅ OK</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- INHERITANCE -->
+  <section id="inherit" class="section">
+    <div class="topic-card fade-up">
+      <h3>3. Inheritance</h3>
+      <p>Inheritance lets a <strong style="color:var(--accent)">child class</strong> inherit fields and methods from a <strong style="color:var(--accent)">parent class</strong>. This promotes code reuse — write common logic once, extend as needed.</p>
+
+      <ul class="points">
+        <li>Use the <code style="color:var(--accent)">extends</code> keyword in Java</li>
+        <li>Child class gets all public/protected members of the parent</li>
+        <li>Child can override methods or add new ones</li>
+        <li>Use <code style="color:var(--accent)">super</code> to call the parent's constructor or methods</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Inheritance</span>
+        </div>
+        <pre><span class="cmt">// Parent class (base class)</span>
+<span class="kw">public class</span> <span class="cl">Animal</span> {
+    <span class="kw">protected</span> <span class="tp">String</span> name;
+
+    <span class="kw">public</span> <span class="mt">Animal</span>(<span class="tp">String</span> name) { <span class="kw">this</span>.name = name; }
+
+    <span class="kw">public void</span> <span class="mt">eat</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(name + <span class="str">" is eating."</span>);
+    }
+}
+
+<span class="cmt">// Child class inherits from Animal</span>
+<span class="kw">public class</span> <span class="cl">Dog</span> <span class="kw">extends</span> <span class="cl">Animal</span> {
+    <span class="kw">private</span> <span class="tp">String</span> breed;
+
+    <span class="kw">public</span> <span class="mt">Dog</span>(<span class="tp">String</span> name, <span class="tp">String</span> breed) {
+        <span class="kw">super</span>(name);   <span class="cmt">// calls Animal's constructor</span>
+        <span class="kw">this</span>.breed = breed;
+    }
+
+    <span class="cmt">// New method — not in Animal</span>
+    <span class="kw">public void</span> <span class="mt">bark</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(name + <span class="str">" says: Woof! 🐕"</span>);
+    }
+}
+
+<span class="cl">Dog</span> dog = <span class="kw">new</span> <span class="cl">Dog</span>(<span class="str">"Buddy"</span>, <span class="str">"Labrador"</span>);
+dog.<span class="mt">eat</span>();  <span class="cmt">// Inherited: "Buddy is eating."</span>
+dog.<span class="mt">bark</span>(); <span class="cmt">// Own method: "Buddy says: Woof!"</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- POLYMORPHISM -->
+  <section id="poly" class="section">
+    <div class="topic-card purple fade-up">
+      <h3>4. Polymorphism</h3>
+      <p>Polymorphism means <strong style="color:var(--type)">"many forms"</strong>. The same method name can behave differently depending on the object. There are two types: method <em>overriding</em> (runtime) and method <em>overloading</em> (compile-time).</p>
+
+      <ul class="points">
+        <li><strong>Method Overriding</strong> — child class redefines a parent method (runtime polymorphism)</li>
+        <li><strong>Method Overloading</strong> — same method name, different parameters (compile-time)</li>
+        <li>Enables writing flexible, extensible code</li>
+        <li>Key to the Open/Closed Principle</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Polymorphism (Overriding + Overloading)</span>
+        </div>
+        <pre><span class="cmt">// METHOD OVERRIDING — runtime polymorphism</span>
+<span class="kw">class</span> <span class="cl">Shape</span> {
+    <span class="kw">public void</span> <span class="mt">draw</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"Drawing a shape"</span>);
+    }
+}
+
+<span class="kw">class</span> <span class="cl">Circle</span> <span class="kw">extends</span> <span class="cl">Shape</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="mt">draw</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"Drawing a ● circle"</span>);
+    }
+}
+
+<span class="kw">class</span> <span class="cl">Rectangle</span> <span class="kw">extends</span> <span class="cl">Shape</span> {
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="mt">draw</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"Drawing a ▬ rectangle"</span>);
+    }
+}
+
+<span class="cmt">// Polymorphic usage — same variable type, different behavior!</span>
+<span class="cl">Shape</span>[] shapes = { <span class="kw">new</span> <span class="cl">Circle</span>(), <span class="kw">new</span> <span class="cl">Rectangle</span>(), <span class="kw">new</span> <span class="cl">Circle</span>() };
+<span class="kw">for</span> (<span class="cl">Shape</span> s : shapes) s.<span class="mt">draw</span>();
+<span class="cmt">// Drawing a ● circle</span>
+<span class="cmt">// Drawing a ▬ rectangle</span>
+<span class="cmt">// Drawing a ● circle</span>
+
+<span class="cmt">// METHOD OVERLOADING — compile-time polymorphism</span>
+<span class="kw">class</span> <span class="cl">Calculator</span> {
+    <span class="kw">public int</span>    <span class="mt">add</span>(<span class="tp">int</span> a,    <span class="tp">int</span> b)       { <span class="kw">return</span> a + b; }
+    <span class="kw">public double</span> <span class="mt">add</span>(<span class="tp">double</span> a, <span class="tp">double</span> b)    { <span class="kw">return</span> a + b; }
+    <span class="kw">public int</span>    <span class="mt">add</span>(<span class="tp">int</span> a,    <span class="tp">int</span> b, <span class="tp">int</span> c) { <span class="kw">return</span> a+b+c; }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABSTRACTION -->
+  <section id="abstract" class="section">
+    <div class="topic-card orange fade-up">
+      <h3>5. Abstraction <span style="font-size:13px;color:var(--muted);font-weight:400">(Optional)</span></h3>
+      <p>Abstraction means <strong style="color:var(--accent3)">hiding complexity</strong> and only showing what's necessary. You use a TV remote without knowing the internal circuits — that's abstraction.</p>
+
+      <ul class="points">
+        <li>Abstract classes — can't be instantiated directly, may have abstract methods</li>
+        <li>Interfaces — define a contract; classes <em>implement</em> it</li>
+        <li>Forces subclasses to provide specific implementations</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Abstract Class + Interface</span>
+        </div>
+        <pre><span class="cmt">// Abstract class</span>
+<span class="kw">abstract class</span> <span class="cl">Vehicle</span> {
+    <span class="kw">protected</span> <span class="tp">String</span> brand;
+    <span class="kw">abstract void</span> <span class="mt">start</span>();  <span class="cmt">// must be implemented by subclass</span>
+
+    <span class="kw">public void</span> <span class="mt">stop</span>() {    <span class="cmt">// shared implementation</span>
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(brand + <span class="str">" stopped."</span>);
+    }
+}
+
+<span class="kw">class</span> <span class="cl">Motorcycle</span> <span class="kw">extends</span> <span class="cl">Vehicle</span> {
+    <span class="kw">public</span> <span class="mt">Motorcycle</span>(<span class="tp">String</span> brand) { <span class="kw">this</span>.brand = brand; }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="mt">start</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(brand + <span class="str">" roars to life 🏍️"</span>);
+    }
+}
+
+<span class="cmt">// Interface — pure contract</span>
+<span class="kw">interface</span> <span class="cl">Printable</span> {
+    <span class="kw">void</span> <span class="mt">print</span>();  <span class="cmt">// every class that implements must define this</span>
+}
+
+<span class="kw">class</span> <span class="cl">Report</span> <span class="kw">implements</span> <span class="cl">Printable</span> {
+    <span class="kw">public void</span> <span class="mt">print</span>() { <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"Printing report... 📄"</span>); }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       PART 6 — PRACTICE
+  ══════════════════════════════════════════ -->
+  <div id="part6" class="part-header">
+    <div class="part-number">Part 6</div>
+    <h2>🛠️ Practice &amp; Mini Project</h2>
+    <p>Time to put concepts into code. These exercises reinforce everything you've learned.</p>
+  </div>
+  <div class="divider"></div>
+
+  <section id="exercises" class="section">
+    <div class="exercise-card fade-up">
+      <div class="ex-num">Exercise 01</div>
+      <h4>Create a Class with Attributes and Methods</h4>
+      <p>Create a <code>Book</code> class with private fields: <code>title</code>, <code>author</code>, <code>price</code>. Add a constructor, getters/setters, and a <code>display()</code> method. Instantiate 3 different books and print them.</p>
+    </div>
+
+    <div class="exercise-card fade-up">
+      <div class="ex-num">Exercise 02</div>
+      <h4>Inheritance Chain</h4>
+      <p>Create a <code>Person</code> parent class with <code>name</code> and <code>age</code>. Extend it with <code>Student</code> (adds <code>studentId</code>, <code>gpa</code>) and <code>Teacher</code> (adds <code>subject</code>, <code>salary</code>). Override a <code>introduce()</code> method in each subclass.</p>
+    </div>
+
+    <div class="exercise-card fade-up">
+      <div class="ex-num">Exercise 03</div>
+      <h4>Polymorphism in Action</h4>
+      <p>Create an <code>Animal</code> parent with a <code>makeSound()</code> method. Create <code>Dog</code>, <code>Cat</code>, and <code>Cow</code> subclasses, each overriding <code>makeSound()</code>. Store them in an <code>Animal[]</code> array and call <code>makeSound()</code> on each with a loop.</p>
+    </div>
+
+    <div class="topic-card teal fade-up" style="margin-top:8px">
+      <h3>Sample: Student Class (Starter Code)</h3>
+      <div class="code-block" style="margin-top:0">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Starter Template</span>
+        </div>
+        <pre><span class="kw">public class</span> <span class="cl">Student</span> {
+    <span class="cmt">// TODO: Add private fields (name, id, gpa)</span>
+    <span class="kw">private</span> <span class="tp">String</span> name;
+    <span class="kw">private</span> <span class="tp">int</span>    studentId;
+    <span class="kw">private</span> <span class="tp">double</span> gpa;
+
+    <span class="cmt">// TODO: Add constructor</span>
+    <span class="kw">public</span> <span class="mt">Student</span>(<span class="tp">String</span> name, <span class="tp">int</span> id, <span class="tp">double</span> gpa) {
+        <span class="kw">this</span>.name      = name;
+        <span class="kw">this</span>.studentId = id;
+        <span class="kw">this</span>.gpa       = gpa;
+    }
+
+    <span class="cmt">// TODO: Add getters/setters</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="mt">getName</span>()  { <span class="kw">return</span> name; }
+    <span class="kw">public double</span> <span class="mt">getGpa</span>()   { <span class="kw">return</span> gpa; }
+
+    <span class="cmt">// TODO: Add display method</span>
+    <span class="kw">public void</span> <span class="mt">display</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">printf</span>(<span class="str">"ID: %04d | %-15s | GPA: %.2f%n"</span>,
+                          studentId, name, gpa);
+    }
+
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="tp">String</span>[] args) {
+        <span class="cl">Student</span>[] students = {
+            <span class="kw">new</span> <span class="cl">Student</span>(<span class="str">"Alice"</span>,   <span class="nm">1001</span>, <span class="nm">3.9</span>),
+            <span class="kw">new</span> <span class="cl">Student</span>(<span class="str">"Bob"</span>,     <span class="nm">1002</span>, <span class="nm">3.4</span>),
+            <span class="kw">new</span> <span class="cl">Student</span>(<span class="str">"Charlie"</span>, <span class="nm">1003</span>, <span class="nm">3.7</span>)
+        };
+        <span class="kw">for</span> (<span class="cl">Student</span> s : students) s.<span class="mt">display</span>();
+    }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINI PROJECT -->
+  <section id="miniproject" class="section">
+    <div class="topic-card fade-up">
+      <h3>Mini Project — Simple Library System</h3>
+      <p>A mini project that combines all concepts: classes, encapsulation, and basic logic. Implement a simple library that can add books, borrow them, and list available titles.</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="lang">Java — Mini Library System</span>
+        </div>
+        <pre><span class="kw">import</span> java.util.ArrayList;
+
+<span class="kw">class</span> <span class="cl">Book</span> {
+    <span class="kw">private</span> <span class="tp">String</span>  title;
+    <span class="kw">private</span> <span class="tp">String</span>  author;
+    <span class="kw">private</span> <span class="tp">boolean</span> available = <span class="kw">true</span>;
+
+    <span class="kw">public</span> <span class="mt">Book</span>(<span class="tp">String</span> title, <span class="tp">String</span> author) {
+        <span class="kw">this</span>.title  = title;
+        <span class="kw">this</span>.author = author;
+    }
+
+    <span class="kw">public</span> <span class="tp">String</span>  <span class="mt">getTitle</span>()     { <span class="kw">return</span> title; }
+    <span class="kw">public boolean</span> <span class="mt">isAvailable</span>()  { <span class="kw">return</span> available; }
+    <span class="kw">public void</span>    <span class="mt">borrow</span>()       { available = <span class="kw">false</span>; }
+    <span class="kw">public void</span>    <span class="mt">returnBook</span>()   { available = <span class="kw">true</span>; }
+
+    <span class="kw">public void</span> <span class="mt">display</span>() {
+        <span class="tp">String</span> status = available ? <span class="str">"✅ Available"</span> : <span class="str">"❌ Borrowed"</span>;
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">printf</span>(<span class="str">"%-30s %-20s %s%n"</span>, title, author, status);
+    }
+}
+
+<span class="kw">class</span> <span class="cl">Library</span> {
+    <span class="kw">private</span> ArrayList&lt;<span class="cl">Book</span>&gt; books = <span class="kw">new</span> ArrayList&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="mt">addBook</span>(<span class="cl">Book</span> b)     { books.<span class="mt">add</span>(b); }
+
+    <span class="kw">public void</span> <span class="mt">listBooks</span>() {
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"\n📚 Library Catalog:"</span>);
+        <span class="kw">for</span> (<span class="cl">Book</span> b : books) b.<span class="mt">display</span>();
+    }
+
+    <span class="kw">public void</span> <span class="mt">borrowBook</span>(<span class="tp">String</span> title) {
+        <span class="kw">for</span> (<span class="cl">Book</span> b : books) {
+            <span class="kw">if</span> (b.<span class="mt">getTitle</span>().<span class="mt">equalsIgnoreCase</span>(title)) {
+                <span class="kw">if</span> (b.<span class="mt">isAvailable</span>()) { b.<span class="mt">borrow</span>(); <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"Borrowed: "</span> + title); }
+                <span class="kw">else</span>                  { <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"Already borrowed!"</span>); }
+                <span class="kw">return</span>;
+            }
+        }
+        <span class="tp">System</span>.<span class="mt">out</span>.<span class="mt">println</span>(<span class="str">"Book not found."</span>);
+    }
+}
+
+<span class="cmt">// Main</span>
+<span class="cl">Library</span> lib = <span class="kw">new</span> <span class="cl">Library</span>();
+lib.<span class="mt">addBook</span>(<span class="kw">new</span> <span class="cl">Book</span>(<span class="str">"Clean Code"</span>,        <span class="str">"Robert Martin"</span>));
+lib.<span class="mt">addBook</span>(<span class="kw">new</span> <span class="cl">Book</span>(<span class="str">"Effective Java"</span>,     <span class="str">"Joshua Bloch"</span>));
+lib.<span class="mt">addBook</span>(<span class="kw">new</span> <span class="cl">Book</span>(<span class="str">"Design Patterns"</span>,    <span class="str">"Gang of Four"</span>));
+lib.<span class="mt">listBooks</span>();
+lib.<span class="mt">borrowBook</span>(<span class="str">"Clean Code"</span>);
+lib.<span class="mt">listBooks</span>();</pre>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       PART 7 — WRAP UP
+  ══════════════════════════════════════════ -->
+  <div id="part7" class="part-header">
+    <div class="part-number">Part 7</div>
+    <h2>🎯 Wrap-Up</h2>
+    <p>Let's consolidate what you've learned and highlight common pitfalls to avoid.</p>
+  </div>
+  <div class="divider"></div>
+
+  <!-- SUMMARY -->
+  <section id="summary" class="section">
+    <div class="topic-card fade-up">
+      <h3>Summary of Key Concepts</h3>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="icon">📦</div>
+          <h4>Struct</h4>
+          <p>Groups data. No behavior. Java uses records or plain classes.</p>
+        </div>
+        <div class="summary-item">
+          <div class="icon">🏗️</div>
+          <h4>Class</h4>
+          <p>Blueprint with fields + methods. Objects are its instances.</p>
+        </div>
+        <div class="summary-item">
+          <div class="icon">🔒</div>
+          <h4>Encapsulation</h4>
+          <p>Hide data with <code>private</code>. Expose through getters/setters.</p>
+        </div>
+        <div class="summary-item">
+          <div class="icon">🧬</div>
+          <h4>Inheritance</h4>
+          <p>Child extends parent. Reuse code. Use <code>extends</code> + <code>super</code>.</p>
+        </div>
+        <div class="summary-item">
+          <div class="icon">🎭</div>
+          <h4>Polymorphism</h4>
+          <p>Same method name, different behavior. Override or overload.</p>
+        </div>
+        <div class="summary-item">
+          <div class="icon">🎩</div>
+          <h4>Abstraction</h4>
+          <p>Hide complexity. Abstract classes + interfaces define contracts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISTAKES -->
+  <section id="mistakes" class="section">
+    <div class="topic-card orange fade-up">
+      <h3>Common Mistakes Beginners Make</h3>
+
+      <div class="mistake-item">
+        <div class="mistake-icon">🚫</div>
+        <div>
+          <h4>Making Everything Public</h4>
+          <p>Beginners often write <code>public int age;</code> instead of making it private. Always ask: "does the outside world need to directly touch this?" If not — make it private.</p>
+        </div>
+      </div>
+      <div class="mistake-item">
+        <div class="mistake-icon">🔁</div>
+        <div>
+          <h4>Confusing Class vs Object</h4>
+          <p>A class is a definition — it doesn't store data. An object is a live instance in memory. You can have 1000 <code>Student</code> objects from 1 class.</p>
+        </div>
+      </div>
+      <div class="mistake-item">
+        <div class="mistake-icon">🔗</div>
+        <div>
+          <h4>Overusing Inheritance</h4>
+          <p>Inheritance creates tight coupling. Prefer <em>composition</em> over inheritance when in doubt — "has-a" is often better than "is-a".</p>
+        </div>
+      </div>
+      <div class="mistake-item">
+        <div class="mistake-icon">😅</div>
+        <div>
+          <h4>Forgetting <code>@Override</code></h4>
+          <p>Always use <code>@Override</code> when overriding methods. Without it, a typo in the method name creates a new method silently instead of overriding.</p>
+        </div>
+      </div>
+      <div class="mistake-item">
+        <div class="mistake-icon">🗑️</div>
+        <div>
+          <h4>Putting Everything in One Class</h4>
+          <p>OOP is about splitting responsibility. If a class does too many things, split it. Each class should have one clear responsibility (Single Responsibility Principle).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:8px">
+      <span class="callout-icon">🎓</span>
+      <span>Great job completing the course! Practice is the key — build something small every day. The best way to master OOP is to model real-world things as classes and objects.</span>
+    </div>
+  </section>
+
+  <!-- BOTTOM SPACE -->
+  <div style="height: 80px;"></div>
+
+</main>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+  });
+
+  // Active nav on scroll
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections = document.querySelectorAll('[id]');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navItems.forEach(a => a.classList.remove('active'));
+        const match = document.querySelector(`.nav-item[href="#${e.target.id}"]`);
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Mobile menu
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Fade up on scroll
+  const fadeEls = document.querySelectorAll('.fade-up');
+  const fadeObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.animationPlayState = 'running';
+        fadeObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  fadeEls.forEach(el => {
+    el.style.animationPlayState = 'paused';
+    fadeObs.observe(el);
+  });
+</script>
+</body>
+</html>
